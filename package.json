@@ -1,0 +1,10 @@
+{
+  "name": "travel-tracker",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "bun run index.ts"
+  },
+  "dependencies": {
+    "hono": "^4.6.0"
+  }
+}

@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Travel Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface2: #263347;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --blue: #3b82f6;
+      --red: #ef4444;
+      --radius: 12px;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .logo-icon { font-size: 1.5rem; }
+
+    .stats {
+      display: flex;
+      gap: 2rem;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent-hover);
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .filter-tab {
+      padding: 6px 16px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+
+    .filter-tab.active {
+      background: var(--accent);
+      color: white;
+    }
+
+    .filter-tab:hover:not(.active) { color: var(--text); }
+
+    .btn {
+      padding: 10px 20px;
+      border-radius: 9px;
+      border: none;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-danger {
+      background: rgba(239,68,68,0.1);
+      color: var(--red);
+      border: 1px solid rgba(239,68,68,0.2);
+    }
+
+    .btn-danger:hover { background: rgba(239,68,68,0.2); }
+
+    .btn-ghost {
+      background: var(--surface2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover { color: var(--text); }
+
+    .trips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1rem;
+    }
+
+    .trip-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+
+    .trip-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .destination {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .country {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      flex-shrink: 0;
+    }
+
+    .badge-planned { background: rgba(59,130,246,0.15); color: var(--blue); }
+    .badge-ongoing { background: rgba(245,158,11,0.15); color: var(--amber); }
+    .badge-completed { background: rgba(34,197,94,0.15); color: var(--green); }
+
+    .dates {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .dates svg { width: 14px; height: 14px; }
+
+    .duration-chip {
+      margin-left: auto;
+      background: var(--surface2);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .notes {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.5;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: auto;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      border-radius: 7px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 5rem 2rem;
+      color: var(--muted);
+      grid-column: 1 / -1;
+    }
+
+    .empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .empty-state h3 { font-size: 1.1rem; color: var(--text); margin-bottom: 0.5rem; }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 1rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 500px;
+      padding: 1.75rem;
+      transform: scale(0.95);
+      transition: transform 0.2s;
+    }
+
+    .modal-overlay.open .modal { transform: scale(1); }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-title { font-size: 1.1rem; font-weight: 700; }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1.4rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .close-btn:hover { color: var(--text); background: var(--surface2); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    input, select, textarea {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s;
+      width: 100%;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea { resize: vertical; min-height: 80px; }
+
+    select option { background: var(--surface); }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 1.5rem;
+    }
+
+    @media (max-width: 600px) {
+      header { padding: 0 1rem; }
+      .stats { gap: 1rem; }
+      main { padding: 1rem; }
+      .form-grid { grid-template-columns: 1fr; }
+      .trips-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-icon">✈️</span>
+    Travel Tracker
+  </div>
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-value" id="stat-total">0</div>
+      <div class="stat-label">Trips</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value" id="stat-countries">0</div>
+      <div class="stat-label">Countries</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value" id="stat-days">0</div>
+      <div class="stat-label">Days</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="controls">
+    <div class="filter-tabs">
+      <button class="filter-tab active" data-filter="all">All</button>
+      <button class="filter-tab" data-filter="planned">Planned</button>
+      <button class="filter-tab" data-filter="ongoing">Ongoing</button>
+      <button class="filter-tab" data-filter="completed">Completed</button>
+    </div>
+    <button class="btn btn-primary" id="add-btn">+ Add Trip</button>
+  </div>
+
+  <div class="trips-grid" id="trips-grid">
+    <div class="empty-state">
+      <div class="empty-icon">🗺️</div>
+      <h3>No trips yet</h3>
+      <p>Add your first adventure!</p>
+    </div>
+  </div>
+</main>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-title">Add Trip</h2>
+      <button class="close-btn" id="modal-close">✕</button>
+    </div>
+    <form id="trip-form">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Destination</label>
+          <input type="text" id="f-destination" placeholder="e.g. Kyoto" required />
+        </div>
+        <div class="form-group">
+          <label>Country</label>
+          <input type="text" id="f-country" placeholder="e.g. Japan" required />
+        </div>
+        <div class="form-group">
+          <label>Start Date</label>
+          <input type="date" id="f-start" required />
+        </div>
+        <div class="form-group">
+          <label>End Date</label>
+          <input type="date" id="f-end" required />
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="f-status">
+            <option value="planned">Planned</option>
+            <option value="ongoing">Ongoing</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Notes</label>
+          <textarea id="f-notes" placeholder="What are you looking forward to?"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" id="cancel-btn">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="save-btn">Save Trip</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  let trips = [];
+  let currentFilter = 'all';
+  let editingId = null;
+
+  const grid = document.getElementById('trips-grid');
+  const modal = document.getElementById('modal');
+  const form = document.getElementById('trip-form');
+
+  async function loadTrips() {
+    const res = await fetch('/api/trips');
+    trips = await res.json();
+    renderStats();
+    renderTrips();
+  }
+
+  function renderStats() {
+    document.getElementById('stat-total').textContent = trips.length;
+    const countries = new Set(trips.map(t => t.country)).size;
+    document.getElementById('stat-countries').textContent = countries;
+    const days = trips.reduce((acc, t) => {
+      const d = Math.ceil((new Date(t.end_date) - new Date(t.start_date)) / 86400000);
+      return acc + (d > 0 ? d : 0);
+    }, 0);
+    document.getElementById('stat-days').textContent = days;
+  }
+
+  function formatDate(d) {
+    return new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  function getDuration(start, end) {
+    const days = Math.ceil((new Date(end) - new Date(start)) / 86400000);
+    return days === 1 ? '1 day' : `${days} days`;
+  }
+
+  function flagEmoji(country) {
+    // simple mapping for common countries
+    const flags = { Japan: '🇯🇵', France: '🇫🇷', Italy: '🇮🇹', Spain: '🇪🇸', USA: '🇺🇸',
+      Germany: '🇩🇪', UK: '🇬🇧', Thailand: '🇹🇭', Australia: '🇦🇺', Mexico: '🇲🇽',
+      Brazil: '🇧🇷', Canada: '🇨🇦', India: '🇮🇳', China: '🇨🇳', Greece: '🇬🇷',
+      Portugal: '🇵🇹', Morocco: '🇲🇦', Argentina: '🇦🇷', Netherlands: '🇳🇱', Iceland: '🇮🇸' };
+    return flags[country] || '🌍';
+  }
+
+  function renderTrips() {
+    const filtered = currentFilter === 'all' ? trips : trips.filter(t => t.status === currentFilter);
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `<div class="empty-state">
+        <div class="empty-icon">🗺️</div>
+        <h3>${currentFilter === 'all' ? 'No trips yet' : 'No ' + currentFilter + ' trips'}</h3>
+        <p>${currentFilter === 'all' ? 'Add your first adventure!' : 'Switch filter or add a new trip.'}</p>
+      </div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(t => `
+      <div class="trip-card">
+        <div class="card-top">
+          <div>
+            <div class="destination">${t.destination}</div>
+            <div class="country">${flagEmoji(t.country)} ${t.country}</div>
+          </div>
+          <span class="badge badge-${t.status}">${t.status}</span>
+        </div>
+        <div class="dates">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          ${formatDate(t.start_date)} — ${formatDate(t.end_date)}
+          <span class="duration-chip">${getDuration(t.start_date, t.end_date)}</span>
+        </div>
+        ${t.notes ? `<p class="notes">${t.notes}</p>` : ''}
+        <div class="card-actions">
+          <button class="btn btn-ghost btn-sm" onclick="openEdit(${t.id})">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteTrip(${t.id})">Delete</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function openAdd() {
+    editingId = null;
+    document.getElementById('modal-title').textContent = 'Add Trip';
+    document.getElementById('save-btn').textContent = 'Save Trip';
+    form.reset();
+    modal.classList.add('open');
+  }
+
+  function openEdit(id) {
+    const trip = trips.find(t => t.id === id);
+    if (!trip) return;
+    editingId = id;
+    document.getElementById('modal-title').textContent = 'Edit Trip';
+    document.getElementById('save-btn').textContent = 'Update Trip';
+    document.getElementById('f-destination').value = trip.destination;
+    document.getElementById('f-country').value = trip.country;
+    document.getElementById('f-start').value = trip.start_date;
+    document.getElementById('f-end').value = trip.end_date;
+    document.getElementById('f-status').value = trip.status;
+    document.getElementById('f-notes').value = trip.notes || '';
+    modal.classList.add('open');
+  }
+
+  function closeModal() {
+    modal.classList.remove('open');
+    editingId = null;
+  }
+
+  async function deleteTrip(id) {
+    if (!confirm('Delete this trip?')) return;
+    await fetch(`/api/trips/${id}`, { method: 'DELETE' });
+    await loadTrips();
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = {
+      destination: document.getElementById('f-destination').value.trim(),
+      country: document.getElementById('f-country').value.trim(),
+      start_date: document.getElementById('f-start').value,
+      end_date: document.getElementById('f-end').value,
+      status: document.getElementById('f-status').value,
+      notes: document.getElementById('f-notes').value.trim(),
+    };
+    if (editingId) {
+      await fetch(`/api/trips/${editingId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+    } else {
+      await fetch('/api/trips', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+    }
+    closeModal();
+    await loadTrips();
+  });
+
+  document.getElementById('add-btn').addEventListener('click', openAdd);
+  document.getElementById('modal-close').addEventListener('click', closeModal);
+  document.getElementById('cancel-btn').addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+  document.querySelectorAll('.filter-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      currentFilter = tab.dataset.filter;
+      renderTrips();
+    });
+  });
+
+  loadTrips();
+</script>
+</body>
+</html>
